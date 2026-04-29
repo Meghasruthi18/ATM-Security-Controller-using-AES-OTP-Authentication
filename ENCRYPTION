@@ -1,0 +1,5 @@
+module encryption(input [127:0]key,plain_text, output reg [127:0]cipher_text);
+always@(*) begin
+cipher_text = key ^ plain_text; 
+end 
+endmodule
