@@ -1,0 +1,53 @@
+module Tb();
+reg clk, reset;
+  reg card_insert, amount_selected, user_confirm, pin;
+  reg[127:0]otp_data;
+  reg [127:0] pin_data;
+  reg [127:0] aes_key;
+
+  //wire send_otp, send_pin;
+  wire [127:0] encrypted_otp, discrypted_otp;
+  wire [127:0] encrypted_pin, discrypted_pin;
+
+ATM dut (.clk(clk),.reset(reset),.card_insert(card_insert),.amount_selected(amount_selected),
+    .user_confirm(user_confirm),.pin(pin),.otp_data(otp_data),.pin_data(pin_data),.aes_key(aes_key)
+    ,.encrypted_otp(encrypted_otp),.discrypted_otp(discrypted_otp),
+    .encrypted_pin(encrypted_pin),.discrypted_pin(discrypted_pin)
+  );
+  
+always #5 clk = ~clk;
+
+initial begin 
+clk = 0;
+    reset = 1;
+    card_insert = 0;
+    amount_selected = 0;
+    user_confirm = 0;
+    otp_data=0;
+    pin = 0;
+    pin_data = 128'h1234;
+    aes_key  = 128'hABCD;
+    
+#10;   
+reset =0;
+#10;
+.
+
+card_insert=1;
+if (card_insert)begin
+    amount_selected = 1;
+    #10;
+    user_confirm = 1;
+    #10;
+    otp_data=1;
+    #10;
+    pin = 1;
+    $display("Time=%0t  user confirm=%h  ATM Branch=%s  Location=%s",$time, user_confirm, "MainBranch", "Hyderabad");
+    end
+else 
+    card_insert=0; 
+    
+  end
+ 
+  
+endmodule
