@@ -1,0 +1,93 @@
+module ATM(
+
+input clk,reset,card_insert,amount_selected,user_confirm,pin,
+input [127:0]otp_data,
+input [127:0]pin_data,
+input [127:0]aes_key,
+
+output reg send_otp,
+output reg send_pin,
+//output reg enable_cash,
+
+output [127:0]encrypted_otp,
+output [127:0]discrypted_otp,
+
+output [127:0]encrypted_pin,
+output [127:0]discrypted_pin);
+
+parameter ideal =3'b000;
+parameter otp_send=3'b001;
+parameter otp_verify=3'b010;
+parameter amount_confirm=3'b011;
+parameter enter_pin=3'b100;
+parameter pin_verify =3'b101;
+parameter cash_withdraw=3'b110;
+
+reg [2:0]ps,ns;
+
+encryption enc1(otp_data,aes_key,encrypted_otp);
+encryption enc2(encrypted_otp,aes_key,discrypted_otp);
+encryption enc3(pin_data,aes_key,encrypted_pin);
+
+always@(posedge clk)begin
+    if(reset)
+        ps<=ideal;
+        else
+            ps<=ns;
+end
+
+always@(*)begin
+   
+    case(ps)
+
+ ideal   : begin
+        if(card_insert==1)
+            ns=otp_send;
+            else
+                ns=ideal;
+end 
+
+otp_send :begin
+        if(otp_send==1)
+            ns=otp_verify;
+            else
+              ns=ideal;
+end 
+
+otp_verify : begin
+          if(otp_verify==1)
+            ns=amount_confirm;
+          else
+            ns=ideal;
+end
+
+amount_confirm :begin
+            if(amount_selected==1 && user_confirm==1)
+                ns=enter_pin;
+            else 
+                ns=ideal;
+end 
+
+enter_pin :begin
+    if(enter_pin==1)
+        ns=pin_verify;
+    else
+        ns=ideal;
+end 
+
+pin_verify : begin 
+        if(pin_verify ==1)
+            ns=cash_withdraw;
+        else
+             ns=ideal;
+end 
+
+cash_withdraw :begin
+       ns=ideal;
+end
+ default:begin
+    ns=ideal;
+end
+ endcase
+ end        
+endmodule
